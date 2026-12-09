@@ -13,7 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = SDLEvents.class, remap = false)
-public final class SDLEventsMixin {    
+public final class SDLEventsMixin {
+    @Inject(method = "SDL_FlushEvents", at = @At("HEAD"), cancellable = true)
+    private static void ixeris$nSDL_FlushEvents(int minType, int maxType, CallbackInfo ci) {
+        if (!Ixeris.isOnMainThread()) {
+            ci.cancel(); MainThreadDispatcher.run(() -> SDLEvents.SDL_FlushEvents(minType, maxType));
+        }
+    }
+
     @Inject(method = "SDL_PumpEvents", at = @At("HEAD"), cancellable = true)
     private static void ixeris$SDL_PumpEvents(CallbackInfo ci) {
         if (!Ixeris.isOnMainThread()) {
