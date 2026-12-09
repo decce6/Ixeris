@@ -1,3 +1,9 @@
+## 4.7.0
+
+- Added 26.4 support
+- Fixed macOS crash on 26.x
+- Fixed occasional native crash due to access violation error
+
 ## 4.6.11
 
 - Fixed drag & drop functionality on SDL
