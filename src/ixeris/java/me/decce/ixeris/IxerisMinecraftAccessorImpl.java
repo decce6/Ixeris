@@ -3,7 +3,6 @@ package me.decce.ixeris;
 import com.mojang.blaze3d.systems.RenderSystem;
 import me.decce.ixeris.core.EventHandler;
 import me.decce.ixeris.core.IxerisMinecraftAccessor;
-import me.decce.ixeris.mixins.MouseHandlerAccessor;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.CGL;
 //? >=26.3 {
@@ -25,7 +24,7 @@ public class IxerisMinecraftAccessorImpl implements IxerisMinecraftAccessor {
 
     @Override
     public boolean isMouseInternallyGrabbed() {
-        return ((MouseHandlerAccessor)Minecraft.getInstance().mouseHandler).isMouseGrabbed();
+        return Minecraft.getInstance().mouseHandler.isMouseGrabbed();
     }
 
     @Override
