@@ -1,3 +1,7 @@
+## 4.7.1
+
+- Fixed the issue where the camera moves with mouse in pause menu in Flashback and Axiom GUIs
+
 ## 4.7.0
 
 - Added 26.4 support
