@@ -95,13 +95,7 @@ public final class SDLMouseTransformer {
     @CInline @CInject(method = "SDL_SetWindowRelativeMouseMode", target = @CTarget("HEAD"), cancellable = true)
     private static void ixeris$SDL_SetWindowRelativeMouseMode(long window, boolean enabled, InjectionCallback cir) {
         if (!Ixeris.isOnMainThread()) {
-            if (Ixeris.getConfig().isFullyBlockingMode()) {
-                cir.setReturnValue(MainThreadDispatcher.query(makeSupplier(SdlHelper::setWindowRelativeMouseMode, window, enabled)));
-            }
-            else {
-                MainThreadDispatcher.run(makeRunnable(SdlHelper::setWindowRelativeMouseMode, window, enabled));
-                cir.setReturnValue(true);
-            }
+            cir.setReturnValue(MainThreadDispatcher.query(makeSupplier(SdlHelper::setWindowRelativeMouseMode, window, enabled)));
         }
     }
     
