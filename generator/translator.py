@@ -44,17 +44,20 @@ def nuke_lambdas(mixin : str, class_name : str) -> str:
         while (needle in mixin):
             start = mixin.index(needle)
             i = start + len(method)
+            qualifier = class_name
             if ("glfw" in mixin):
                 j = mixin.index("glfw", i + 1)
             else:
-                j = mixin.index("SDL", i + 1) + len(class_name) + 1
+                call = re.compile(r"(\w+)\.(\w+)\(").search(mixin, i + 1)
+                qualifier = call.group(1)
+                j = call.start(2)
             k = mixin.index("(", j)
             l = mixin.index(")",k)
             fun = mixin[j:k]
             params0 = mixin[(k+1):l]
             if (params0 != ""):
                 params0 = ", " + params0
-            mixin = mixin.replace(mixin[start:l], f"{method}({maker}({class_name}::{fun}{params0}", 1)
+            mixin = mixin.replace(mixin[start:l], f"{method}({maker}({qualifier}::{fun}{params0}", 1)
     return mixin
 def make_forge_only(mixin : str) -> str:
     return "//? if forge { \n" + mixin + "\n//? }"

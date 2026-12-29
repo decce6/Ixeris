@@ -17,6 +17,9 @@ public class SdlEventQueue {
     // TODO: use a ring buffer
     private final ConcurrentLinkedQueue<SDL_Event> events = new ConcurrentLinkedQueue<>();
     private final ArrayList<SDL_Event> polled = new ArrayList<>();
+    private long flushed;
+    private volatile long staleMotionUpTo;
+    private long read;
 
     // Called by the main thread
     public boolean pollEvent() {
@@ -62,11 +65,20 @@ public class SdlEventQueue {
     public void flush() {
         SdlStateCache.refreshWindowFlags();
         events.addAll(polled);
+        flushed += polled.size();
         polled.clear();
+    }
+
+    public void dropQueuedMotion() {
+        staleMotionUpTo = flushed;
     }
 
     public boolean readEvent(long event) {
         var ret = events.poll();
+        while (ret != null && ++read <= staleMotionUpTo && ret.type() == SDLEvents.SDL_EVENT_MOUSE_MOTION) {
+            ret.free();
+            ret = events.poll();
+        }
         if (ret == null) {
             return false;
         }
