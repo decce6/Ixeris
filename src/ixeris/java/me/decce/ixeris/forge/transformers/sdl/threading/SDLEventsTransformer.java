@@ -22,10 +22,27 @@ import static me.decce.ixeris.core.util.LambdaHelper.*;
 
 @CTransformer(value = SDLEvents.class)
 public final class SDLEventsTransformer {
+    @CInline @CInject(method = "SDL_FlushEvent", target = @CTarget("HEAD"), cancellable = true)
+    private static void ixeris$SDL_FlushEvent(int type, InjectionCallback ci) {
+        if (Ixeris.isOnMainThread()) {
+            if (Ixeris.getEventHandler() instanceof SdlEventHandler sdlEventHandler) {
+                sdlEventHandler.flushEvents(type, type);
+            }
+        }
+        else {
+            ci.setCancelled(true); MainThreadDispatcher.runNow(makeRunnable(SDLEvents::SDL_FlushEvent, type));
+        }
+    }
+
     @CInline @CInject(method = "SDL_FlushEvents", target = @CTarget("HEAD"), cancellable = true)
-    private static void ixeris$nSDL_FlushEvents(int minType, int maxType, InjectionCallback ci) {
-        if (!Ixeris.isOnMainThread()) {
-            ci.setCancelled(true); MainThreadDispatcher.run(makeRunnable(SDLEvents::SDL_FlushEvents, minType, maxType));
+    private static void ixeris$SDL_FlushEvents(int minType, int maxType, InjectionCallback ci) {
+        if (Ixeris.isOnMainThread()) {
+            if (Ixeris.getEventHandler() instanceof SdlEventHandler sdlEventHandler) {
+                sdlEventHandler.flushEvents(minType, maxType);
+            }
+        }
+        else {
+            ci.setCancelled(true); MainThreadDispatcher.runNow(makeRunnable(SDLEvents::SDL_FlushEvents, minType, maxType));
         }
     }
 
