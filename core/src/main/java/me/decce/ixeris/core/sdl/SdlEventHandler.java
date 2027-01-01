@@ -63,4 +63,8 @@ public class SdlEventHandler implements EventHandler {
     public boolean readEvents(long event) {
         return queue.readEvent(event);
     }
+
+    public void flushEvents(int minType, int maxType) {
+        queue.flushEvents(minType, maxType);
+    }
 }

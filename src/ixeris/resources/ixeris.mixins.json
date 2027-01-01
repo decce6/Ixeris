@@ -14,6 +14,7 @@
     "enhanced_fps_limiter.RenderSystemMixin",
     "glfw.macos.MinecraftMixin",
     "macos.MacosUtilMixin",
+    "sdl.SDLEventHandlerMixin",
     "workarounds.WindowAccessor"
   ],
   "mixins": [],
