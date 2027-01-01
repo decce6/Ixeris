@@ -34,6 +34,10 @@ public class SdlEventHandler implements EventHandler {
         }
     }
 
+    public void dropQueuedMotion() {
+        queue.dropQueuedMotion();
+    }
+
     public void requestSetTextInputArea(long window, long rect, int cursor) {
         if (window != Ixeris.accessor.getMinecraftWindow()) {
             MainThreadDispatcher.query(() -> SDLKeyboard.nSDL_SetTextInputArea(window, rect, cursor));

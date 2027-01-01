@@ -1,7 +1,9 @@
 package me.decce.ixeris.core.sdl;
 
+import me.decce.ixeris.core.Ixeris;
 import me.decce.ixeris.core.threading.MainThreadDispatcher;
 import me.decce.ixeris.core.util.MemoryHelper;
+import org.lwjgl.sdl.SDLMouse;
 import org.lwjgl.sdl.SDLVideo;
 
 public class SdlHelper {
@@ -23,5 +25,16 @@ public class SdlHelper {
         });
         SDLVideo.SDL_GL_MakeCurrent(window, context);
         return context;
+    }
+
+    public static boolean setWindowRelativeMouseMode(long window, boolean enabled) {
+        return MainThreadDispatcher.query(() -> {
+            var changed = SDLMouse.SDL_GetWindowRelativeMouseMode(window) != enabled;
+            var ret = SDLMouse.SDL_SetWindowRelativeMouseMode(window, enabled);
+            if (ret && changed) {
+                ((SdlEventHandler) Ixeris.getEventHandler()).dropQueuedMotion();
+            }
+            return ret;
+        });
     }
 }

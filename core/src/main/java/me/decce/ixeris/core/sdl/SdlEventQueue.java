@@ -65,6 +65,18 @@ public class SdlEventQueue {
         polled.clear();
     }
 
+    public void dropQueuedMotion() {
+        for (SDL_Event event; (event = events.poll()) != null; ) {
+            if (event.type() == SDLEvents.SDL_EVENT_MOUSE_MOTION) {
+                event.free();
+            } else {
+                polled.add(event);
+            }
+        }
+        events.addAll(polled);
+        polled.clear();
+    }
+
     public boolean readEvent(long event) {
         var ret = events.poll();
         if (ret == null) {

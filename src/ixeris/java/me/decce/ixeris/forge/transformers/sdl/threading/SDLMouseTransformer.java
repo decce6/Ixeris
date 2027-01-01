@@ -6,6 +6,7 @@ Auto-translated from Mixin. See the generator directory in project root.
 package me.decce.ixeris.forge.transformers.sdl.threading;
 
 import me.decce.ixeris.core.Ixeris;
+import me.decce.ixeris.core.sdl.SdlHelper;
 import me.decce.ixeris.core.threading.MainThreadDispatcher;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.*;
@@ -94,13 +95,7 @@ public final class SDLMouseTransformer {
     @CInline @CInject(method = "SDL_SetWindowRelativeMouseMode", target = @CTarget("HEAD"), cancellable = true)
     private static void ixeris$SDL_SetWindowRelativeMouseMode(long window, boolean enabled, InjectionCallback cir) {
         if (!Ixeris.isOnMainThread()) {
-            if (Ixeris.getConfig().isFullyBlockingMode()) {
-                cir.setReturnValue(MainThreadDispatcher.query(makeSupplier(SDLMouse::SDL_SetWindowRelativeMouseMode, window, enabled)));
-            }
-            else {
-                MainThreadDispatcher.run(makeRunnable(SDLMouse::SDL_SetWindowRelativeMouseMode, window, enabled));
-                cir.setReturnValue(true);
-            }
+            cir.setReturnValue(SdlHelper.setWindowRelativeMouseMode(window, enabled));
         }
     }
     

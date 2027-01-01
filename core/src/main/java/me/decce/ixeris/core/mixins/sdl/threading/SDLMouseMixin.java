@@ -1,6 +1,7 @@
 package me.decce.ixeris.core.mixins.sdl.threading;
 
 import me.decce.ixeris.core.Ixeris;
+import me.decce.ixeris.core.sdl.SdlHelper;
 import me.decce.ixeris.core.threading.MainThreadDispatcher;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.*;
@@ -86,13 +87,7 @@ public final class SDLMouseMixin {
     @Inject(method = "SDL_SetWindowRelativeMouseMode", at = @At("HEAD"), cancellable = true)
     private static void ixeris$SDL_SetWindowRelativeMouseMode(long window, boolean enabled, CallbackInfoReturnable<Boolean> cir) {
         if (!Ixeris.isOnMainThread()) {
-            if (Ixeris.getConfig().isFullyBlockingMode()) {
-                cir.setReturnValue(MainThreadDispatcher.query(() -> SDLMouse.SDL_SetWindowRelativeMouseMode(window, enabled)));
-            }
-            else {
-                MainThreadDispatcher.run(() -> SDLMouse.SDL_SetWindowRelativeMouseMode(window, enabled));
-                cir.setReturnValue(true);
-            }
+            cir.setReturnValue(SdlHelper.setWindowRelativeMouseMode(window, enabled));
         }
     }
     
