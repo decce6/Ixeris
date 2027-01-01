@@ -28,11 +28,13 @@ public class SdlHelper {
     }
 
     public static boolean setWindowRelativeMouseMode(long window, boolean enabled) {
-        var changed = SDLMouse.SDL_GetWindowRelativeMouseMode(window) != enabled;
-        var ret = SDLMouse.SDL_SetWindowRelativeMouseMode(window, enabled);
-        if (ret && changed && Ixeris.getEventHandler() instanceof SdlEventHandler sdlEventHandler) {
-            sdlEventHandler.dropQueuedMotion();
-        }
-        return ret;
+        return MainThreadDispatcher.query(() -> {
+            var changed = SDLMouse.SDL_GetWindowRelativeMouseMode(window) != enabled;
+            var ret = SDLMouse.SDL_SetWindowRelativeMouseMode(window, enabled);
+            if (ret && changed) {
+                ((SdlEventHandler) Ixeris.getEventHandler()).dropQueuedMotion();
+            }
+            return ret;
+        });
     }
 }

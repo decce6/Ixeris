@@ -87,7 +87,7 @@ public final class SDLMouseMixin {
     @Inject(method = "SDL_SetWindowRelativeMouseMode", at = @At("HEAD"), cancellable = true)
     private static void ixeris$SDL_SetWindowRelativeMouseMode(long window, boolean enabled, CallbackInfoReturnable<Boolean> cir) {
         if (!Ixeris.isOnMainThread()) {
-            cir.setReturnValue(MainThreadDispatcher.query(() -> SdlHelper.setWindowRelativeMouseMode(window, enabled)));
+            cir.setReturnValue(SdlHelper.setWindowRelativeMouseMode(window, enabled));
         }
     }
     
